@@ -1,0 +1,89 @@
+---
+// Persistent mini player. Lives across page changes (transition:persist in the layout),
+// so the mix never stops when you navigate.
+import { MIXES } from '../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<aside class="player" id="player" data-bass data-mixes={JSON.stringify(MIXES)} data-base={base} aria-label="Music player">
+  <audio preload="none" crossorigin="anonymous"></audio>
+  <button class="player__disc" type="button" data-act="toggle" aria-label="Play">
+    <span class="player__ring" aria-hidden="true"></span>
+    <span class="player__icon" aria-hidden="true">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+    </span>
+  </button>
+  <div class="player__meta">
+    <span class="player__now">Now playing</span>
+    <span class="player__title" data-title>Tap play for the mix</span>
+    <span class="player__note" data-note></span>
+  </div>
+  <div class="eq player__eq" data-eq aria-hidden="true">{Array.from({ length: 7 }, () => <i />)}</div>
+  <div class="player__ctrls">
+    <button type="button" data-act="prev" aria-label="Previous mix"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9.5 12 19 5.5v13z" fill="currentColor"/></svg></button>
+    <button type="button" data-act="next" aria-label="Next mix"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM14.5 12 5 18.5v-13z" fill="currentColor"/></svg></button>
+  </div>
+</aside>
+
+<script>
+  import opor from '../scripts/audio.js';
+  const el = document.getElementById('player')!;
+  const title = el.querySelector('[data-title]')!;
+  const note = el.querySelector('[data-note]')!;
+  const toggle = el.querySelector<HTMLButtonElement>('[data-act="toggle"]')!;
+  el.addEventListener('click', (e) => {
+    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+    if (act === 'toggle') opor.toggle();
+    if (act === 'next') opor.next();
+    if (act === 'prev') opor.prev();
+  });
+  document.addEventListener('opor:audio', (e) => {
+    const s = (e as CustomEvent).detail;
+    el.classList.toggle('is-playing', s.playing);
+    el.classList.remove('is-nudge');
+    toggle.setAttribute('aria-label', s.playing ? 'Pause' : 'Play');
+    if (s.mix) title.textContent = s.mix.title;
+    note.textContent = s.mode === 'synth' ? 'Placeholder groove · mix file not added yet' : s.mix?.artist ?? '';
+  });
+  opor.init(el); // after the listener, so the first state (mix title) lands in the UI
+  // Returning visitor after a full reload: browsers won't autoplay, so nudge the play button.
+  try { if (sessionStorage.getItem('opor-entered')) el.classList.add('is-nudge'); } catch {}
+</script>
+
+<style>
+  .player {
+    position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60;
+    display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 999px;
+    background: rgb(10 9 7 / 0.82); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+    box-shadow: 0 16px 50px -12px rgb(0 0 0 / 0.8), 0 0 30px -10px color-mix(in oklab, var(--accent) 50%, transparent);
+    max-width: min(420px, calc(100vw - 32px));
+  }
+  .player__disc {
+    position: relative; width: 48px; height: 48px; padding: 0; border: 0; cursor: pointer; flex: none; border-radius: 50%;
+    background: var(--accent); color: #000; transition: transform 0.3s var(--ease), background 0.6s;
+  }
+  .player__disc:hover { transform: scale(1.08); }
+  .player__ring { position: absolute; inset: -5px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--accent) 60%, transparent); transform: scale(calc(1 + var(--bass, 0) * 0.35)); opacity: calc(0.25 + var(--bass, 0)); }
+  .player__icon { position: absolute; inset: 0; display: grid; place-items: center; }
+  .player__icon svg { width: 22px; height: 22px; }
+  .i-pause, .is-playing .i-play { display: none; }
+  .is-playing .i-pause { display: block; }
+  .player__meta { display: grid; min-width: 0; line-height: 1.25; }
+  .player__now { font-size: 0.62rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--accent); }
+  .player__title { font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player__note { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player__note:empty { display: none; }
+  .player__eq { width: 34px; height: 24px; flex: none; }
+  .player__ctrls { display: flex; gap: 2px; flex: none; }
+  .player__ctrls button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--muted); transition: color 0.2s, background 0.2s; }
+  .player__ctrls button:hover { color: var(--text); background: rgb(255 255 255 / 0.08); }
+  .player__ctrls svg { width: 16px; height: 16px; }
+  .is-nudge .player__disc { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--accent) 25%, transparent); } }
+  @media (max-width: 560px) {
+    .player { gap: 8px; padding-right: 8px; }
+    .player__meta { max-width: 38vw; }
+    .player__ctrls button[data-act='prev'] { display: none; }
+  }
+</style>

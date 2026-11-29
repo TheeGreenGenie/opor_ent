@@ -1,0 +1,29 @@
+{
+  "name": "opor-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Opor Entertainment: culture in abundance.",
+  "scripts": {
+    "prep": "npm run prep:photos && npm run prep:logos",
+    "prep:photos": "node scripts/prep-photos.mjs",
+    "prep:logos": "node scripts/prep-logos.mjs",
+    "prep:dancers": "python scripts/trace-dancers.py",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "prep:mixes": "node scripts/encode-mixes.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

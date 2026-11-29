@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Vinyl from '../components/Vinyl.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="Not found">
+  <section class="nf wrap">
+    <div class="nf__vinyl"><Vinyl /></div>
+    <p class="kicker">404 · Wrong room</p>
+    <h1 class="display h2">This track <span class="gold-text">skipped.</span></h1>
+    <a class="btn btn--solid" href={u('')}>Back to the party</a>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; }
+  .nf__vinyl { width: min(220px, 50vw); margin-bottom: 20px; }
+  .nf__vinyl :global(.vinyl__disc) { animation: wobble 2.4s ease-in-out infinite; }
+  @keyframes wobble { 0%, 100% { rotate: -14deg; } 50% { rotate: 14deg; } }
+</style>

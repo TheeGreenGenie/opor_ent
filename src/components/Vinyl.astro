@@ -1,0 +1,14 @@
+---
+// A record. `spin` hooks it to the turntable engine (spins only while music plays);
+// otherwise CSS can spin it (e.g. on hover in an album sleeve).
+import { u } from '../lib/url.js';
+interface Props { label?: string; spin?: boolean; class?: string; alt?: string }
+const { label = 'img/brand/opor-badge.png', spin = true, class: cls = '', alt = '' } = Astro.props;
+const labelSrc = label.startsWith('http') ? label : u(label);
+---
+<div class:list={['vinyl', cls]}>
+  <div class="vinyl__disc" data-spin={spin ? '' : undefined}>
+    <div class="vinyl__label"><img src={labelSrc} alt={alt} loading="lazy" decoding="async" /></div>
+  </div>
+  <div class="vinyl__sheen" aria-hidden="true"></div>
+</div>

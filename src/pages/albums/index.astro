@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ticker from '../../components/Ticker.astro';
+import { u, photo } from '../../lib/url.js';
+import { ALBUMS } from '../../data/site.js';
+const seeded = (i) => `--sw:${(3 + (i % 4) * 0.45).toFixed(2)}s;--sd:${(-i * 0.7).toFixed(2)}s;--r:${i % 2 ? -1 : 1};--amp:${8 + (i % 3) * 4}`;
+---
+<Base title="Albums" description="Photo albums from Opor Entertainment events: EKO Fest 2022, EKO Fest 2.0 and the EKO Cookout.">
+  <section class="wrap head">
+    <p class="kicker reveal">Albums</p>
+    <h1 class="display h1 reveal" style="--d:.08s">Pictures from<br /><span class="gold-text">the function</span></h1>
+  </section>
+  <Ticker tilt="l" />
+  <section class="wrap list" data-bass>
+    {ALBUMS.map((a, i) => (
+      <a class:list={['row', 'reveal', { 'row--flip': i % 2 }]} href={u(`albums/${a.slug}/`)} data-theme={a.theme}>
+        <div class="row__photos">
+          {a.heroPhotos.slice(0, 4).map((p, j) => (
+            <div class="bop row__ph" style={seeded(i * 4 + j)}>
+              <div class="bop__in tile"><img src={photo(a.slug, p.n, true)} alt="" loading="lazy" /></div>
+            </div>
+          ))}
+        </div>
+        <div class="row__text">
+          <span class="row__n">0{i + 1}</span>
+          <p class="kicker">{a.kicker}</p>
+          <h2 class="display h2">{a.title}</h2>
+          <p class="lede">{a.line}</p>
+          <span class="btn">Open album · {a.photos.length} photos</span>
+        </div>
+      </a>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: 140px; padding-bottom: 40px; }
+  .list { display: grid; gap: clamp(80px, 12vw, 160px); padding-block: 80px; }
+  .row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; text-decoration: none; }
+  .row--flip .row__photos { order: 2; }
+  .row__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row__ph:nth-child(odd) { margin-top: 40px; }
+  .row__ph .tile { aspect-ratio: 3 / 4; box-shadow: 0 24px 60px -20px #000; }
+  .row__n { font: 700 clamp(3rem, 8vw, 6rem)/1 var(--display); color: transparent; -webkit-text-stroke: 1px var(--accent); }
+  .row__text .btn { margin-top: 24px; }
+  .row:hover .btn { color: #000; }
+  .row:hover .btn::before { transform: none; }
+  @media (max-width: 820px) { .row { grid-template-columns: 1fr; } .row--flip .row__photos { order: 0; } }
+</style>

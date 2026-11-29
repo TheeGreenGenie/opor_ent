@@ -1,0 +1,14 @@
+---
+import { TICKER } from '../data/site.js';
+interface Props { items?: string[]; reverse?: boolean; tilt?: 'l' | 'r'; speed?: number }
+const { items = TICKER, reverse = false, tilt, speed = 38 } = Astro.props;
+---
+<div
+  class:list={['ticker', { 'ticker--rev': reverse, 'ticker--tilt': tilt === 'l', 'ticker--tilt-r': tilt === 'r' }]}
+  style={`--dur:${speed}s`}
+  aria-hidden="true"
+>
+  <div class="ticker__track">
+    {[0, 1].map(() => items.map((t) => <span class="ticker__item">{t}</span>))}
+  </div>
+</div>

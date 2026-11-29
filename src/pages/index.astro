@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import OporHero from '../components/OporHero.astro';
+import Ticker from '../components/Ticker.astro';
+import TwinsLogo from '../components/TwinsLogo.astro';
+import { u, photo } from '../lib/url.js';
+import { SITE, SERVICES, ALBUMS, PROMOTING } from '../data/site.js';
+const tl = PROMOTING[0];
+const seeded = (i) => `--sw:${(3 + (i % 4) * 0.45).toFixed(2)}s;--sd:${(-i * 0.7).toFixed(2)}s;--r:${i % 2 ? -1 : 1};--amp:${8 + (i % 3) * 4}`;
+---
+<Base mix="icebox-002">
+  <section class="hero screen">
+    <OporHero />
+    <div class="hero__cta">
+      <p class="hero__line">Afrobeats · Amapiano · Cookouts · Nightlife</p>
+      <div class="hero__btns">
+        <a class="btn btn--solid" href={u('albums/')}>See the albums</a>
+        <a class="btn" href={u('djs/')}>Now promoting</a>
+      </div>
+    </div>
+  </section>
+
+  <Ticker tilt="l" />
+
+  <section class="section wrap" aria-labelledby="what">
+    <p class="kicker reveal">What we do</p>
+    <h2 id="what" class="display h2 reveal" style="--d:.08s">The culture,<br /><span class="gold-text">curated.</span></h2>
+    <p class="lede reveal" style="--d:.16s">{SITE.blurb}</p>
+    <div class="services" data-bass>
+      {SERVICES.map((s, i) => (
+        <article class="service reveal" style={`--d:${0.08 * i}s`}>
+          <div class="bop" style={seeded(i)}>
+            <div class="bop__in tile service__img">
+              <img src={photo(s.photo[0], s.photo[1], true)} alt="" loading="lazy" />
+            </div>
+          </div>
+          <h3 class="display h3">{s.title}</h3>
+          <p>{s.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section promo" aria-labelledby="promo">
+    <div class="wrap">
+      <p class="kicker reveal">Now promoting</p>
+      <h2 id="promo" class="display h2 reveal">Managed by Opor</h2>
+      <div class="promo__grid">
+        <a class="promo__card reveal" href={u('djs/#twin-llamas')}>
+          <div class="tile promo__photo"><img src={photo(tl.photos[0][0], tl.photos[0][1])} alt="Twin Llamas on the decks" loading="lazy" /></div>
+          <div class="promo__meta">
+            <span class="kicker">{tl.role}</span>
+            <span class="display h3">{tl.name}</span>
+            <span class="promo__go">Meet the DJ →</span>
+          </div>
+        </a>
+        <a class="promo__card promo__card--twins reveal" style="--d:.12s" href={u('djs/#twins-room')}>
+          <div class="promo__twins"><TwinsLogo /></div>
+          <div class="promo__meta">
+            <span class="kicker" style="color:#8fb4ff">A Twin Llamas experience</span>
+            <span class="display h3">Twins Room</span>
+            <span class="promo__go">Step inside →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Ticker tilt="r" reverse items={ALBUMS.map((a) => a.title).concat(['Culture in Abundance'])} />
+
+  <section class="section wrap" aria-labelledby="albums">
+    <p class="kicker reveal">Albums</p>
+    <h2 id="albums" class="display h2 reveal">Pictures from <span class="gold-text">the function</span></h2>
+    <div class="albums" data-bass>
+      {ALBUMS.map((a, i) => (
+        <a class="album reveal" href={u(`albums/${a.slug}/`)} style={`--d:${0.1 * i}s`} data-theme-hint={a.theme}>
+          <div class="album__stack">
+            {a.heroPhotos.slice(0, 3).map((p, j) => (
+              <div class="bop album__card" style={`${seeded(i * 3 + j)};--k:${j}`}>
+                <div class="bop__in tile"><img src={photo(a.slug, p.n, true)} alt="" loading="lazy" /></div>
+              </div>
+            ))}
+          </div>
+          <span class="kicker">{a.photos.length} photos</span>
+          <span class="display h3">{a.title}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap cta">
+    <h2 class="display h2 reveal">Bring the culture<br /><span class="gold-text">to your event.</span></h2>
+    <a class="btn btn--solid reveal" href={u('book/')} style="--d:.1s">Book Opor</a>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; align-content: center; justify-items: center; gap: 8px; padding: 90px 0 40px; overflow: hidden; }
+  .hero__cta { display: grid; justify-items: center; gap: 18px; text-align: center; padding-inline: 16px; margin-top: -2vh; position: relative; z-index: 6; }
+  .hero__line { margin: 0; color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.72rem; }
+  .hero__btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 56px; }
+  .service__img { aspect-ratio: 3 / 4; margin-bottom: 18px; box-shadow: 0 20px 50px -20px #000; }
+  .service h3 { margin-bottom: 8px; }
+  .service p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+  .promo__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
+  .promo__card { position: relative; display: block; border-radius: 20px; overflow: hidden; text-decoration: none; min-height: 460px; background: var(--ink); border: 1px solid var(--line); }
+  .promo__photo { position: absolute; inset: 0; border-radius: 0; }
+  .promo__photo img { filter: saturate(1.1) contrast(1.05); }
+  .promo__card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.9), transparent 55%); pointer-events: none; }
+  .promo__meta { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 2; display: grid; gap: 6px; }
+  .promo__meta .kicker { margin: 0; }
+  .promo__go { font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+  .promo__card--twins { background: radial-gradient(70% 60% at 50% 40%, rgb(40 80 200 / 0.35), transparent 70%), #04060d; border-color: rgb(75 134 255 / 0.3); }
+  .promo__card--twins .promo__go { color: #8fb4ff; }
+  .promo__twins { position: absolute; inset: 8% 10% 30%; display: grid; place-items: center; }
+  .promo__card:hover .promo__photo img { transform: scale(1.06); }
+
+  .albums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; }
+  .album { text-decoration: none; display: grid; gap: 6px; }
+  .album .kicker { margin: 14px 0 0; }
+  .album__stack { position: relative; aspect-ratio: 4 / 5; }
+  .album__card { position: absolute; inset: 6% 14%; }
+  .album__card .tile { width: 100%; height: 100%; box-shadow: 0 24px 60px -18px #000; border: 3px solid #f4ecdc; }
+  .album__card:nth-child(1) { translate: -16% 4%; rotate: -8deg; }
+  .album__card:nth-child(2) { translate: 16% 2%; rotate: 7deg; }
+  .album__card:nth-child(3) { translate: 0 -2%; }
+  .album__stack .album__card { transition: translate 0.6s var(--ease), rotate 0.6s var(--ease); }
+  .album:hover .album__card:nth-child(1) { translate: -30% 6%; rotate: -14deg; }
+  .album:hover .album__card:nth-child(2) { translate: 30% 4%; rotate: 13deg; }
+
+  .cta { text-align: center; display: grid; justify-items: center; gap: 28px; }
+
+  @media (max-width: 900px) {
+    .services { grid-template-columns: 1fr 1fr; }
+    .promo__grid, .albums { grid-template-columns: 1fr; }
+    .promo__card { min-height: 380px; }
+  }
+</style>

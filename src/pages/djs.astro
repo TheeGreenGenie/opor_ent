@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import Ticker from '../components/Ticker.astro';
+import TwinsLogo from '../components/TwinsLogo.astro';
+import { u, photo } from '../lib/url.js';
+import { PROMOTING, PARTNERS, ALBUMS, MIXES } from '../data/site.js';
+const seeded = (i) => `--sw:${(3 + (i % 4) * 0.45).toFixed(2)}s;--sd:${(-i * 0.7).toFixed(2)}s;--r:${i % 2 ? -1 : 1};--amp:${8 + (i % 3) * 4}`;
+---
+<Base title="DJs" description="Now promoting: Twin Llamas and Twins Room. Plus the partners and past events of Opor Entertainment." mix="icebox-007">
+  <section class="wrap head">
+    <p class="kicker reveal">Now promoting</p>
+    <h1 class="display h1 reveal" style="--d:.08s">The <span class="gold-text">selectors</span></h1>
+  </section>
+
+  <section class="deck" data-deck aria-roledescription="carousel" aria-label="Now promoting">
+    <div class="deck__track" data-deck-track>
+      {PROMOTING.map((d, i) => (
+        <article class:list={['slide', `slide--${d.id}`]} id={d.id} data-theme={d.theme} aria-roledescription="slide" aria-label={`${i + 1} of ${PROMOTING.length}: ${d.name}`}>
+          <div class="slide__art" data-bass>
+            {d.logo ? (
+              <div class="slide__logo"><TwinsLogo /></div>
+            ) : (
+              <div class="slide__photos">
+                {d.photos.map(([album, n], j) => (
+                  <div class="bop slide__ph" style={seeded(j)}>
+                    <div class="bop__in tile"><img src={photo(album, n)} alt={j === 0 ? `${d.name} on the decks` : ''} loading="lazy" /></div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="slide__text">
+            <span class="slide__n">0{i + 1}</span>
+            <p class="kicker">{d.role}</p>
+            <h2 class="display h2">{d.name}</h2>
+            <p class="lede">{d.bio}</p>
+            <ul class="chips">{d.genres.map((g) => <li>{g}</li>)}</ul>
+            <div class="slide__btns">
+              <button class="btn btn--solid" type="button" data-play-mix={d.mix}>Play {MIXES.find((m) => m.id === d.mix)?.title ?? 'mix'}</button>
+              <a class="btn" href={d.instagram} target="_blank" rel="noopener">{d.handle}</a>
+              <a class="btn" href={u('book/')}>Book</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="deck__ctrls wrap">
+      <button class="deck__arrow" type="button" data-deck-prev aria-label="Previous">←</button>
+      <div class="deck__dots">{PROMOTING.map((d, i) => <button type="button" data-deck-dot aria-label={`Show ${d.name}`} aria-current={i === 0 ? 'true' : 'false'} />)}</div>
+      <button class="deck__arrow" type="button" data-deck-next aria-label="Next">→</button>
+    </div>
+  </section>
+
+  <Ticker tilt="r" items={['Twin Llamas', 'Twins Room', 'Opor Entertainment', 'Culture in Abundance']} />
+
+  <section class="section wrap" aria-labelledby="partners">
+    <p class="kicker reveal">Friends of Opor</p>
+    <h2 id="partners" class="display h2 reveal">Partner DJs</h2>
+    <p class="lede reveal">Selectors we share decks with. Not managed by Opor, always welcome.</p>
+    <div class="partners" data-bass>
+      {PARTNERS.map((p, i) => (
+        <a class="partner reveal" href={p.instagram} target="_blank" rel="noopener" style={`--d:${0.06 * i}s`}>
+          <div class="bop" style={seeded(i + 3)}><div class="bop__in tile partner__ph"><img src={photo(p.photo[0], p.photo[1], true)} alt="" loading="lazy" /></div></div>
+          <span class="display h3">{p.name}</span>
+          <span class="partner__h">{p.handle}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="past">
+    <p class="kicker reveal">Past events</p>
+    <h2 id="past" class="display h2 reveal">Where it <span class="gold-text">went down</span></h2>
+    <div class="events" data-bass>
+      {ALBUMS.map((a, i) => {
+        const cover = a.flyer ?? a.cover;
+        const flicks = a.heroPhotos.slice(0, 4);
+        return (
+          <a class="event reveal" href={u(`albums/${a.slug}/`)} data-theme={a.theme} style={`--d:${0.1 * i}s`}>
+            <div class="bop" style={seeded(i + 7)}>
+              <div class="bop__in tile event__img">
+                <img class="event__cover" src={photo(a.slug, cover, true)} alt={`${a.title} ${a.flyer ? 'flyer' : 'cover'}`} loading="lazy" />
+                {flicks.map((p, j) => <img class="event__flick" style={`--j:${j}`} src={photo(a.slug, p.n, true)} alt="" loading="lazy" />)}
+              </div>
+            </div>
+            <span class="kicker">{a.kicker}</span>
+            <span class="display h3">{a.title}</span>
+            <span class="event__go">View {a.photos.length} photos →</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import opor from '../scripts/audio.js';
+  function bind() {
+    document.querySelectorAll<HTMLButtonElement>('[data-play-mix]').forEach((b) => {
+      b.onclick = () => opor.playMix(b.dataset.playMix!);
+    });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .head { padding-top: 140px; padding-bottom: 30px; }
+
+  .deck { position: relative; }
+  .deck__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .deck__track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; min-height: min(86dvh, 820px); padding: 30px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); position: relative; isolation: isolate; }
+  .slide__photos { position: relative; aspect-ratio: 1; }
+  .slide__ph { position: absolute; width: 58%; }
+  .slide__ph .tile { aspect-ratio: 3 / 4; border: 4px solid #f4ecdc; box-shadow: 0 30px 80px -24px #000; }
+  .slide__ph:nth-child(1) { left: 4%; top: 6%; rotate: -5deg; z-index: 2; }
+  .slide__ph:nth-child(2) { right: 2%; top: 0; rotate: 6deg; }
+  .slide__ph:nth-child(3) { right: 12%; bottom: -4%; rotate: -2deg; width: 44%; z-index: 3; }
+  .slide__n { font: 700 clamp(3rem, 8vw, 6rem)/1 var(--display); color: transparent; -webkit-text-stroke: 1px var(--accent); }
+  .chips { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); font-size: 0.78rem; letter-spacing: 0.08em; }
+  .slide__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+  /* Twins Room: electric mode */
+  .slide--twins-room::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 30% 50%, rgb(40 90 255 / 0.28), transparent 70%), repeating-linear-gradient(115deg, transparent 0 40px, rgb(120 160 255 / 0.03) 40px 41px); }
+  .slide--twins-room .gold-text, .slide--twins-room h2 { color: #e6eeff; text-shadow: 0 0 24px rgb(75 134 255 / 0.7); }
+  .slide__logo { padding: 6%; }
+
+  .deck__ctrls { display: flex; align-items: center; justify-content: center; gap: 18px; padding-block: 20px 10px; }
+  .deck__arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: none; cursor: pointer; font-size: 1.1rem; }
+  .deck__arrow:hover { border-color: var(--accent); color: var(--accent); }
+  .deck__dots { display: flex; gap: 10px; }
+  .deck__dots button { width: 30px; height: 4px; border: 0; border-radius: 4px; background: var(--line); cursor: pointer; transition: background 0.3s, width 0.3s; }
+  .deck__dots button[aria-current='true'] { background: var(--accent); width: 54px; }
+
+  .partners { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 44px; }
+  .partner { text-decoration: none; display: grid; gap: 4px; }
+  .partner__ph { aspect-ratio: 3 / 4; margin-bottom: 12px; }
+  .partner .h3 { font-size: 1.05rem; }
+  .partner__h { color: var(--muted); font-size: 0.85rem; }
+  .partner:hover .h3 { color: var(--accent); }
+
+  .events { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 44px; }
+  .event { text-decoration: none; display: grid; gap: 6px; }
+  .event .kicker { margin: 16px 0 0; }
+  .event__img { aspect-ratio: 4 / 5; position: relative; box-shadow: 0 24px 60px -20px #000; border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); }
+  .event__img img { position: absolute; inset: 0; }
+  .event__flick { opacity: 0; }
+  .event:hover .event__flick { animation: flick 2.4s steps(1) infinite; animation-delay: calc(var(--j) * 0.6s); }
+  @keyframes flick { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+  .event__go { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; }
+
+  @media (max-width: 900px) {
+    .slide { grid-template-columns: 1fr; min-height: auto; padding-block: 20px 40px; }
+    .partners { grid-template-columns: repeat(2, 1fr); }
+    .events { grid-template-columns: 1fr; }
+  }
+</style>

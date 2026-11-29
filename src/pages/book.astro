@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { photo } from '../lib/url.js';
+import { SITE, SERVICES, PROMOTING } from '../data/site.js';
+const seeded = (i) => `--sw:${(3 + (i % 4) * 0.45).toFixed(2)}s;--sd:${(-i * 0.7).toFixed(2)}s;--r:${i % 2 ? -1 : 1};--amp:${8 + (i % 3) * 4}`;
+---
+<Base title="Book Us" description="Book Opor Entertainment: DJs, events, cookouts and nightlife.">
+  <section class="wrap book">
+    <div class="book__intro">
+      <p class="kicker reveal">Book Opor</p>
+      <h1 class="display h1 reveal" style="--d:.08s">Bring the<br /><span class="gold-text">culture.</span></h1>
+      <p class="lede reveal" style="--d:.16s">DJs, full events, cookouts and nights out. Tell us what you're planning and we'll bring the sound, the crowd and the energy.</p>
+      <ul class="book__list reveal" style="--d:.2s" data-bass>
+        {SERVICES.map((s, i) => (
+          <li>
+            <div class="bop" style={seeded(i)}><div class="bop__in tile"><img src={photo(s.photo[0], s.photo[1], true)} alt="" loading="lazy" /></div></div>
+            <span><strong>{s.title}</strong><br />{s.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <form class="form reveal" style="--d:.1s" data-book data-email={SITE.bookingEmail} data-ig={SITE.instagram}>
+      <label>Your name<input name="name" required autocomplete="name" /></label>
+      <label>Email or phone<input name="contact" required /></label>
+      <div class="form__row">
+        <label>Date<input name="date" type="date" /></label>
+        <label>What for?
+          <select name="type">
+            <option>DJ booking</option>
+            {PROMOTING.map((p) => <option>{p.name}</option>)}
+            <option>Full event</option>
+            <option>Cookout</option>
+            <option>Nightlife / club night</option>
+            <option>Something else</option>
+          </select>
+        </label>
+      </div>
+      <label>Tell us about it<textarea name="message" rows="5" placeholder="Venue, crowd size, the vibe you want…"></textarea></label>
+      <button class="btn btn--solid" type="submit">Send request</button>
+      <p class="form__note" data-note aria-live="polite"></p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  // No backend on GitHub Pages: the form composes the request and hands it to email
+  // (when a booking inbox is configured) or copies it and opens Instagram DMs.
+  function bind() {
+    const form = document.querySelector<HTMLFormElement>('[data-book]');
+    if (!form) return;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const text = `Booking request for Opor Entertainment\n\nName: ${d.get('name')}\nContact: ${d.get('contact')}\nDate: ${d.get('date') || 'TBC'}\nFor: ${d.get('type')}\n\n${d.get('message') || ''}`;
+      const note = form.querySelector('[data-note]')!;
+      const email = form.dataset.email;
+      if (email) {
+        location.href = `mailto:${email}?subject=${encodeURIComponent('Booking request')}&body=${encodeURIComponent(text)}`;
+        note.textContent = 'Opening your email app…';
+        return;
+      }
+      try { await navigator.clipboard.writeText(text); note.textContent = 'Request copied. Paste it into the Instagram DM that just opened.'; }
+      catch { note.textContent = 'Opening Instagram. Send us a DM with your request.'; }
+      window.open(form.dataset.ig, '_blank', 'noopener');
+    };
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .book { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 90px); padding-block: 140px 80px; align-items: start; }
+  .book__list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 18px; }
+  .book__list li { display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: center; color: var(--muted); font-size: 0.92rem; }
+  .book__list strong { color: var(--text); }
+  .book__list .tile { aspect-ratio: 1; border-radius: 50%; }
+  .form { display: grid; gap: 16px; padding: clamp(22px, 4vw, 40px); border-radius: 22px; background: rgb(14 12 9 / 0.8); border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent); position: sticky; top: 100px; }
+  .form label { display: grid; gap: 8px; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .form input, .form select, .form textarea { font: inherit; font-size: 1rem; letter-spacing: normal; text-transform: none; color: var(--text); background: #0a0907; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+  .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent); }
+  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form .btn { justify-self: start; }
+  .form__note { margin: 0; color: var(--accent); font-size: 0.88rem; min-height: 1.3em; }
+  @media (max-width: 880px) { .book { grid-template-columns: 1fr; } .form { position: static; } .form__row { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+
+# Raw source material stays on the laptop; the processed, web-ready versions in
+# public/img/ are what gets committed. Re-run `npm run prep` after changing these.
+opor_2.0/
+opor_2022/
+opor_cookout/
+opor_logos/
+twins_room.jpg
+twin_llamas_mp3s/
+african_dancers.webp
+
+# Living plan doc - deliberately not committed
+OPOR_PLAN.md

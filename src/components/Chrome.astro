@@ -1,0 +1,134 @@
+---
+// Floating home mark + Menu button + full-screen menu. No persistent nav bar.
+// The menu is a row of link tabs (thumbnail card + label), like the Swipas portfolio's
+// Creator / Poetry / Projects tabs, with the albums as a second, smaller row.
+import { u, photo } from '../lib/url.js';
+import { ALBUMS, SITE, PROMOTING } from '../data/site.js';
+const path = Astro.url.pathname;
+const tl = PROMOTING[0].photos[0];
+const tabs = [
+  { href: u(''), label: 'Home', img: u('img/brand/opor-badge.png'), fit: 'contain' },
+  { href: u('albums/'), label: 'Albums', img: photo(ALBUMS[0].slug, ALBUMS[0].cover, true) },
+  { href: u('djs/'), label: 'DJs', img: photo(tl[0], tl[1], true) },
+  { href: u('book/'), label: 'Book Us', img: photo('eko-cookout', '058', true) },
+];
+const isCurrent = (href) => (href === u('') ? path === href : path.startsWith(href));
+---
+<a class="mark" href={u('')} aria-label="Opor Entertainment, home">
+  <img src={u('img/brand/opor-badge.png')} alt="" width="56" height="56" />
+</a>
+<button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+  <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span> Menu
+</button>
+
+<dialog class="menu" id="menu" aria-label="Site menu">
+  <button class="menu__close" type="button" data-menu-close aria-label="Close menu">Close ✕</button>
+  <div class="menu__inner">
+    <img class="menu__logo" src={u('img/brand/opor-mark.webp')} alt="Opor Entertainment" width="1100" height="804" />
+    <nav aria-label="Sections">
+      <ul class="link-tabs">
+        {tabs.map((t, i) => (
+          <li style={`--i:${i}`}>
+            <a class="link-tab" href={t.href} aria-current={isCurrent(t.href) ? 'page' : undefined}>
+              <img src={t.img} alt="" width="240" height="240" loading="lazy" style={t.fit ? `object-fit:${t.fit}` : undefined} />
+              <span>{t.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <nav aria-label="Albums">
+      <p class="menu__eyebrow">Albums</p>
+      <ul class="link-tabs link-tabs--sm">
+        {ALBUMS.map((a, i) => (
+          <li style={`--i:${i + 4}`}>
+            <a class="link-tab" href={u(`albums/${a.slug}/`)} data-theme={a.theme} aria-current={path.startsWith(u(`albums/${a.slug}/`)) ? 'page' : undefined}>
+              <img src={photo(a.slug, a.coverPhoto.n, true)} alt="" width="240" height="240" loading="lazy" />
+              <span>{a.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="menu__ig" href={SITE.instagram} rel="noopener" target="_blank">{SITE.instagramHandle}</a>
+  </div>
+</dialog>
+
+<script>
+  function bind() {
+    const menu = document.getElementById('menu') as HTMLDialogElement | null;
+    if (!menu) return;
+    document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a') || e.target === menu) menu.close(); });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .mark {
+    position: fixed; left: max(16px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); z-index: 50;
+    width: 56px; height: 56px; border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent), 0 8px 30px rgb(0 0 0 / 0.6);
+    transition: transform 0.6s var(--ease), box-shadow 0.6s;
+  }
+  .mark img { width: 100%; height: 100%; border-radius: 50%; }
+  .mark:hover { transform: scale(1.06); box-shadow: 0 0 0 2px var(--accent), 0 0 34px color-mix(in oklab, var(--accent) 60%, transparent); }
+  .menu-btn {
+    position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); z-index: 50;
+    display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); background: rgb(8 8 6 / 0.7);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font: 700 0.72rem/1 var(--body); letter-spacing: 0.26em; text-transform: uppercase; cursor: pointer;
+  }
+  .menu-btn__lines { display: grid; gap: 4px; width: 16px; }
+  .menu-btn__lines i { height: 1.5px; background: var(--accent); border-radius: 2px; transition: transform 0.3s; }
+  .menu-btn:hover .menu-btn__lines i:first-child { transform: translateX(3px); }
+  .menu-btn:hover .menu-btn__lines i:last-child { transform: translateX(-3px); }
+
+  .menu { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text);
+    background: radial-gradient(70vmax 50vmax at 50% 0%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 60%), #040403; }
+  .menu::backdrop { background: #000; }
+  .menu[open] { display: grid; place-items: center; animation: menu-in 0.5s var(--ease); }
+  @keyframes menu-in { from { opacity: 0; } }
+  .menu__close { position: absolute; right: max(16px, var(--gutter)); top: 22px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; letter-spacing: 0.2em; font-size: 0.72rem; text-transform: uppercase; cursor: pointer; }
+  .menu__close:hover { border-color: var(--accent); color: var(--accent); }
+  .menu__inner { display: grid; justify-items: center; gap: 26px; padding: 80px 16px 40px; width: 100%; }
+  .menu__logo { width: min(300px, 62vw); height: auto; }
+  .menu[open] .menu__logo { animation: tab-up 0.7s var(--ease) both; }
+  .menu__eyebrow { margin: 0 0 12px; text-align: center; font-size: 0.68rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); }
+
+  /* Link tabs (Swipas-style): small panel cards, thumbnail on top, label below */
+  .link-tabs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .menu[open] .link-tabs li { animation: tab-up 0.6s var(--ease) both; animation-delay: calc(0.08s + var(--i) * 0.06s); }
+  @keyframes tab-up { from { opacity: 0; transform: translateY(18px); } }
+  .link-tab {
+    display: grid; justify-items: center; gap: 9px; width: 104px; padding: 8px 8px 11px; border-radius: 16px;
+    background: #0e0d0b; border: 1px solid var(--line); text-decoration: none; color: var(--text);
+    transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+  }
+  .link-tab img { width: 86px; height: 86px; border-radius: 11px; object-fit: cover; background: #000; }
+  .link-tab span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; line-height: 1.3; }
+  .link-tab:hover, .link-tab:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 30px -12px color-mix(in oklab, var(--accent) 55%, transparent); }
+  .link-tab[aria-current='page'] { border-color: var(--accent); }
+  .link-tab[aria-current='page'] span { color: var(--accent); }
+  .link-tabs--sm .link-tab { width: 92px; }
+  .link-tabs--sm .link-tab img { width: 74px; height: 74px; }
+  .link-tabs--sm .link-tab span { font-size: 0.62rem; letter-spacing: 0.1em; }
+  @media (max-width: 420px) {
+    .link-tabs { gap: 8px; }
+    .link-tab { width: 80px; padding: 6px 6px 9px; }
+    .link-tab img { width: 66px; height: 66px; }
+    .link-tab span { font-size: 0.6rem; letter-spacing: 0.1em; }
+    .link-tabs--sm .link-tab { width: 92px; }
+  }
+  @media (min-width: 700px) {
+    .link-tabs { gap: 18px; }
+    .link-tab { width: 140px; }
+    .link-tab img { width: 120px; height: 120px; }
+    .link-tabs--sm .link-tab { width: 118px; }
+    .link-tabs--sm .link-tab img { width: 98px; height: 98px; }
+  }
+  .menu__ig { color: var(--muted); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.08em; }
+  .menu__ig:hover { color: var(--accent); }
+</style>

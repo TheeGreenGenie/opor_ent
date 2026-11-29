@@ -1,0 +1,95 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/manrope/400.css';
+import '@fontsource/manrope/600.css';
+import '@fontsource/manrope/700.css';
+import '../styles/global.css';
+import Player from '../components/Player.astro';
+import Chrome from '../components/Chrome.astro';
+import Gate from '../components/Gate.astro';
+import Footer from '../components/Footer.astro';
+import Vinyl from '../components/Vinyl.astro';
+import { SITE } from '../data/site.js';
+import { u } from '../lib/url.js';
+
+interface Props { title?: string; description?: string; theme?: string; mix?: string }
+const { title, description = SITE.blurb, theme = 'opor', mix } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const og = new URL(u('og.jpg'), Astro.site).href;
+---
+<!doctype html>
+<html lang="en" data-theme={theme} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#050505" />
+    <link rel="icon" type="image/png" href={u('favicon.png')} />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Gate />
+    <Chrome />
+    <main id="main" data-suggest-mix={mix}>
+      <slot />
+    </main>
+    <Footer />
+    <div transition:persist="opor-persist">
+      <Player />
+      <div class="wipe" aria-hidden="true">
+        <div class="wipe__panel"></div>
+        <div class="wipe__disc"><Vinyl spin={false} /></div>
+      </div>
+    </div>
+    <script>
+      import '../scripts/motion.js';
+      // Rolling-record page wipe: a record rolls in pulling a black curtain, the page swaps
+      // underneath, then it rolls off the other side.
+      const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const wipe = () => document.querySelector<HTMLElement>('.wipe')!;
+      document.addEventListener('astro:before-preparation', (e: any) => {
+        if (reduce() || e.navigationType === 'traverse') return;
+        const w = wipe();
+        w.classList.remove('is-out');
+        void w.offsetWidth;
+        w.classList.add('is-in');
+        const original = e.loader;
+        e.loader = () => Promise.all([original(), new Promise((r) => setTimeout(r, 520))]);
+      });
+      document.addEventListener('astro:after-swap', () => {
+        const w = wipe();
+        if (!w.classList.contains('is-in')) return;
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        requestAnimationFrame(() => {
+          w.classList.replace('is-in', 'is-out');
+          setTimeout(() => w.classList.remove('is-out'), 700);
+        });
+      });
+    </script>
+    <style is:global>
+      .wipe { position: fixed; inset: 0; z-index: 80; pointer-events: none; visibility: hidden; }
+      .wipe.is-in, .wipe.is-out { visibility: visible; }
+      .wipe__panel { position: absolute; inset: 0; background: #030303; transform: translateX(-102%); }
+      .wipe__disc { position: absolute; top: 50%; left: 0; width: min(70vh, 80vw); translate: -50% -50%; transform: translateX(-60vw); }
+      .wipe__disc .vinyl { width: 100%; }
+      .wipe__disc .vinyl__disc { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 120px color-mix(in oklab, var(--accent) 45%, transparent); }
+      .wipe.is-in .wipe__panel { animation: wp-in 0.52s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+      .wipe.is-in .wipe__disc { animation: wd-in 0.52s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+      .wipe.is-out .wipe__panel { animation: wp-out 0.62s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+      .wipe.is-out .wipe__disc { animation: wd-out 0.62s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+      @keyframes wp-in { from { transform: translateX(-102%); } to { transform: translateX(0); } }
+      @keyframes wd-in { from { transform: translateX(-40vw) rotate(-200deg); } to { transform: translateX(100vw) rotate(360deg); } }
+      @keyframes wp-out { from { transform: translateX(0); } to { transform: translateX(102%); } }
+      @keyframes wd-out { from { transform: translateX(-40vw) rotate(0deg); } to { transform: translateX(140vw) rotate(560deg); } }
+    </style>
+  </body>
+</html>

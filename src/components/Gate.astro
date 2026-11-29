@@ -1,0 +1,75 @@
+---
+// The door. Browsers only allow sound after a tap, so the first tap is the entrance.
+// The Instagram badge sits still; only its record "O" turns, and the crown catches a glint.
+import { u } from '../lib/url.js';
+import L from '../data/logo-layout.generated.json';
+import Tagline from './Tagline.astro';
+---
+<div class="gate" id="gate" hidden>
+  <div class="gate__inner">
+    <div class="badge" aria-label="Opor Entertainment">
+      <img src={u('img/brand/badge-base.png')} alt="" width="512" height="512" />
+      <img class="badge__disc" src={u('img/brand/badge-disc.png')} alt="" width="512" height="512" style={`transform-origin:${L.badgeDisc.x}% ${L.badgeDisc.y}%`} />
+      <img src={u('img/brand/badge-crown.png')} alt="" width="512" height="512" />
+      <span class="badge__glint" style={`--mask:url(${u('img/brand/badge-crown.png')})`}></span>
+    </div>
+    <Tagline class="gate__tag" delay={0.3} />
+    <button class="btn btn--solid gate__go" type="button" data-enter="sound">Tap to enter</button>
+    <button class="gate__quiet" type="button" data-enter="quiet">Enter without sound</button>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var g = document.getElementById('gate');
+    var seen = false;
+    try { seen = !!sessionStorage.getItem('opor-entered'); } catch (e) {}
+    if (!seen && g) { g.hidden = false; document.documentElement.classList.add('gated'); }
+  })();
+</script>
+<script>
+  import opor from '../scripts/audio.js';
+  function bind() {
+    const gate = document.getElementById('gate');
+    if (!gate || gate.dataset.bound) return;
+    gate.dataset.bound = '1';
+    gate.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-enter]');
+      if (!btn) return;
+      try { sessionStorage.setItem('opor-entered', '1'); } catch {}
+      if (btn.dataset.enter === 'sound') opor.play();
+      gate.classList.add('is-leaving');
+      document.documentElement.classList.remove('gated');
+      document.dispatchEvent(new CustomEvent('opor:entered'));
+      setTimeout(() => gate.remove(), 1100);
+    });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .gate {
+    position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+    background: radial-gradient(60vmax 50vmax at 50% 40%, rgb(217 174 79 / 0.08), transparent 60%), #030303;
+    transition: opacity 0.8s 0.25s var(--ease), clip-path 0.9s 0.25s var(--ease); clip-path: circle(150% at 50% 50%);
+  }
+  .gate[hidden] { display: none; }
+  .gate.is-leaving { opacity: 0; clip-path: circle(0% at 50% 42%); }
+  .gate__inner { display: grid; justify-items: center; gap: 22px; padding: 24px; text-align: center; }
+  .badge { position: relative; width: min(64vw, 320px); aspect-ratio: 1; border-radius: 50%; filter: drop-shadow(0 0 40px rgb(217 174 79 / 0.18)); }
+  .badge img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .badge__disc { animation: o-spin 1.8s linear infinite; }
+  .is-leaving .badge__disc { animation-duration: 0.45s; }
+  @keyframes o-spin { to { transform: rotate(360deg); } }
+  .badge__glint {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    -webkit-mask: var(--mask) center / 100% 100% no-repeat; mask: var(--mask) center / 100% 100% no-repeat;
+    background: linear-gradient(115deg, transparent calc(var(--sweep) - 9%), rgb(255 255 240 / 0.95) var(--sweep), transparent calc(var(--sweep) + 9%));
+    animation: badge-glint 4.5s ease-in-out infinite 1s;
+  }
+  @keyframes badge-glint { 0% { --sweep: 0%; } 30%, 100% { --sweep: 70%; } }
+  .gate__inner :global(.gate__tag) { --tag-size: clamp(0.85rem, 3.4vw, 1.25rem); margin-block: 4px 6px; }
+  .gate__go { font-size: 0.9rem; padding: 1.1em 2.2em; }
+  .gate__quiet { background: none; border: 0; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.1em; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+  .gate__quiet:hover { color: var(--text); }
+  @media (prefers-reduced-motion: reduce) { .badge__disc { animation-duration: 8s; } }
+</style>

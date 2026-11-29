@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ticker from '../../components/Ticker.astro';
+import Dancers from '../../components/Dancers.astro';
+import { u, photo } from '../../lib/url.js';
+import { ALBUMS, MIXES } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return ALBUMS.map((a, i) => ({ params: { slug: a.slug }, props: { album: a, next: ALBUMS[(i + 1) % ALBUMS.length] } }));
+}
+const { album: a, next } = Astro.props;
+const mix = MIXES.find((m) => m.id === a.mix);
+const seeded = (i) => `--sw:${(2.6 + (i % 5) * 0.4).toFixed(2)}s;--sd:${(-(i * 0.37) % 3).toFixed(2)}s;--r:${i % 2 ? -1 : 1};--amp:${6 + (i % 4) * 3}`;
+---
+<Base title={a.title} description={`${a.title}: ${a.line}`} theme={a.theme} mix={a.mix}>
+  <section class="ahero" data-bass>
+    <div class="ahero__fan" aria-hidden="true">
+      {a.heroPhotos.slice(0, 5).map((p, j) => (
+        <div class="bop ahero__card" style={`${seeded(j)};--k:${j - 2};--ak:${Math.abs(j - 2)}`}>
+          <div class="bop__in tile"><img src={photo(a.slug, p.n, true)} alt="" /></div>
+        </div>
+      ))}
+    </div>
+    <div class="wrap ahero__text">
+      <a class="ahero__back" href={u('albums/')}>← All albums</a>
+      <p class="kicker">{a.kicker}</p>
+      <h1 class="display h1"><span class="gold-text">{a.title}</span></h1>
+      <p class="lede">{a.line}</p>
+      {mix && <p class="ahero__mix"><span class="ahero__dot"></span>Soundtrack: {mix.title}</p>}
+    </div>
+  </section>
+
+  <Ticker items={[a.title, 'Culture in Abundance', a.kicker.split(' · ')[0], 'Opor Entertainment']} tilt="l" />
+
+  <section class="gallery" data-gallery data-bass aria-label={`${a.title} photos`}>
+    {a.photos.map((p, i) => (
+      <a class="gallery__item reveal" href={photo(a.slug, p.n)} data-w={p.w} data-h={p.h} style={`--d:${((i % 4) * 0.06).toFixed(2)}s`}>
+        <div class="bop" style={seeded(i)}>
+          <div class="bop__in tile" style={`--tint:${p.tint};aspect-ratio:${p.tw}/${p.th}`}>
+            <img src={photo(a.slug, p.n, true)} alt={`${a.title} photo ${i + 1}`} width={p.tw} height={p.th} loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <a class="next wrap" href={u(`albums/${next.slug}/`)}>
+    <span class="kicker">Next album</span>
+    <span class="display h2">{next.title} →</span>
+  </a>
+
+  <Dancers />
+
+  <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
+    <img alt="" />
+    <button class="lb lb--close" type="button" data-lightbox-close aria-label="Close">✕</button>
+    <button class="lb lb--prev" type="button" data-lightbox-prev aria-label="Previous photo">‹</button>
+    <button class="lb lb--next" type="button" data-lightbox-next aria-label="Next photo">›</button>
+    <span class="lb__count" data-lightbox-count></span>
+  </dialog>
+</Base>
+
+<style>
+  .ahero { min-height: 100dvh; display: grid; align-items: end; position: relative; overflow: hidden; padding: 120px 0 64px; }
+  .ahero__fan { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .ahero__card { position: absolute; width: clamp(160px, 22vw, 300px); top: 14%; left: 50%; translate: calc(-50% + var(--k) * clamp(90px, 15vw, 230px)) calc(var(--ak) * 26px); rotate: calc(var(--k) * 7deg); }
+  .ahero__card .tile { aspect-ratio: 3 / 4; border: 4px solid #f4ecdc; box-shadow: 0 30px 80px -20px #000; }
+  .ahero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #050505 22%, rgb(5 5 5 / 0.55) 55%, transparent 80%); pointer-events: none; }
+  .ahero__text { position: relative; z-index: 2; }
+  .ahero__back { display: inline-block; margin-bottom: 26px; color: var(--muted); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.1em; }
+  .ahero__back:hover { color: var(--accent); }
+  .ahero__mix { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
+  .ahero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 calc(var(--bass, 0) * 8px) color-mix(in oklab, var(--accent) 35%, transparent); }
+
+  /* Masonry via columns; side padding leaves room for the dancers on wide screens */
+  .gallery { columns: 4 240px; column-gap: 18px; padding: 70px max(var(--gutter), min(15vw, 210px)) 40px; }
+  .gallery__item { display: block; break-inside: avoid; margin-bottom: 18px; cursor: zoom-in; }
+  .gallery__item .tile { box-shadow: 0 18px 40px -18px #000; }
+  .gallery__item:hover .tile img { transform: scale(1.06); }
+
+  .next { display: grid; gap: 8px; padding-block: 80px; text-decoration: none; border-top: 1px solid var(--line); }
+  .next:hover .h2 { color: var(--accent); }
+
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(3 3 3 / 0.96); color: var(--text); }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox::backdrop { background: rgb(0 0 0 / 0.8); }
+  .lightbox img { max-width: 92vw; max-height: 86dvh; width: auto; height: auto; border-radius: 10px; opacity: 0; transform: scale(0.97); transition: opacity 0.35s, transform 0.5s var(--ease); }
+  .lightbox img.is-in { opacity: 1; transform: none; }
+  .lb { position: fixed; border: 1px solid var(--line); background: rgb(0 0 0 / 0.6); color: var(--text); width: 52px; height: 52px; border-radius: 50%; font-size: 1.6rem; cursor: pointer; display: grid; place-items: center; }
+  .lb:hover { border-color: var(--accent); color: var(--accent); }
+  .lb--close { top: 20px; right: 20px; font-size: 1rem; }
+  .lb--prev { left: 16px; top: 50%; translate: 0 -50%; }
+  .lb--next { right: 16px; top: 50%; translate: 0 -50%; }
+  .lb__count { position: fixed; bottom: 24px; left: 50%; translate: -50% 0; font-size: 0.8rem; letter-spacing: 0.2em; color: var(--muted); }
+  @media (max-width: 700px) { .gallery { columns: 2; column-gap: 10px; padding-inline: var(--gutter); } .gallery__item { margin-bottom: 10px; } .ahero__card { top: 10%; } }
+</style>
